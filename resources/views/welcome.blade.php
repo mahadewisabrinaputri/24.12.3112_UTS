@@ -80,7 +80,7 @@
                 @foreach($events as $event)
                 <div class="group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden">
                     <div class="relative overflow-hidden aspect-[3/4]">
-                        <img src="https://placehold.co/200x600" alt="{{ $event->title }}"
+                        <img src="{{ $event->poster_path ? asset($event->poster_path) : 'https://placehold.co/200x600' }}" alt="{{ $event->title }}"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         <div
                             class="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur rounded-lg text-xs font-bold uppercase text-indigo-600">
@@ -97,7 +97,7 @@
                         </div>
                         <div class="flex justify-between items-center pt-4 border-t">
                             <span class="text-2xl font-black text-indigo-600">Rp {{ number_format($event->price, 0, ',', '.') }}</span>
-                            <a href="{{url('event/1')}}"
+                            <a href="{{ route('events.show', $event->id) }}"
                                 class="px-5 py-2 bg-indigo-50 text-indigo-600 rounded-xl font-bold hover:bg-indigo-600 hover:text-white transition">Lihat
                                 Detail</a>
                         </div>
@@ -107,5 +107,45 @@
         </div>
     </section>
 
+    <!-- Category Showcase -->
+    <section class="max-w-7xl mx-auto px-6 py-20">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-3xl font-extrabold mb-2">Kategori di AmikomEventHub</h2>
+                <p class="text-slate-500 font-medium">Telusuri kategori acara yang tersedia untuk semua minat.</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            @foreach($categories as $category)
+                <div class="rounded-3xl border border-slate-200 p-6 bg-white shadow-sm hover:shadow-lg transition">
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">{{ $category->name }}</h3>
+                    <p class="text-sm text-slate-500">Kategori event ini membantu pengguna menemukan acara yang relevan dengan minat mereka.</p>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Partner Grid -->
+    <section class="max-w-7xl mx-auto px-6 pb-20">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-3xl font-extrabold mb-2">Partner Pendukung</h2>
+                <p class="text-slate-500 font-medium">Partner yang mendukung platform AmikomEventHub.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @forelse($partners as $partner)
+                <div class="rounded-3xl border border-slate-200 p-6 bg-white shadow-sm text-center hover:shadow-lg transition">
+                    <img src="{{ $partner->logo_url }}" alt="Logo {{ $partner->name }}" class="mx-auto mb-4 h-24 w-24 object-contain rounded-2xl bg-slate-50 p-3">
+                    <h3 class="text-lg font-semibold text-slate-900">{{ $partner->name }}</h3>
+                </div>
+            @empty
+                <div class="col-span-full rounded-3xl border border-slate-200 p-10 bg-white text-center text-slate-500 shadow-sm">
+                    Partner belum tersedia.
+                </div>
+            @endforelse
+        </div>
+    </section>
 
 @endsection

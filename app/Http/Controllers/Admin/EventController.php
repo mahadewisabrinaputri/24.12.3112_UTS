@@ -37,8 +37,21 @@ class EventController extends Controller
             'date' => 'required|date',
             'location' => 'required|string|max:255',
             'price' => 'required|numeric',
-            'stock' => 'required|numeric'
+            'stock' => 'required|numeric',
+            'poster' => 'nullable|image|max:2048'
         ]);
+
+        // Handle poster upload (save to public assets)
+        if ($request->hasFile('poster')) {
+            $file = $request->file('poster');
+            $dir = public_path('assets/events');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9_.-]/', '_', $file->getClientOriginalName());
+            $file->move($dir, $filename);
+            $data['poster_path'] = 'assets/events/' . $filename;
+        }
 
         // Menyimpan data yang telah divalidasi ke dalam tabel menggunakan Model
         \App\Models\Event::create($data);
@@ -76,8 +89,25 @@ class EventController extends Controller
             'date' => 'required|date',
             'location' => 'required|string|max:255',
             'price' => 'required|numeric',
-            'stock' => 'required|numeric'
+            'stock' => 'required|numeric',
+            'poster' => 'nullable|image|max:2048'
         ]);
+
+        // If a new poster was uploaded, save it to public assets and update path
+        if ($request->hasFile('poster')) {
+            $file = $request->file('poster');
+            $dir = public_path('assets/events');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9_.-]/', '_', $file->getClientOriginalName());
+            $file->move($dir, $filename);
+            // delete old poster if exists and is in public
+            if ($event->poster_path && file_exists(public_path($event->poster_path))) {
+                @unlink(public_path($event->poster_path));
+            }
+            $data['poster_path'] = 'assets/events/' . $filename;
+        }
 
         $event->update($data);
 
